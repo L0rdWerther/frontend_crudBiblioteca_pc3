@@ -1,0 +1,65 @@
+.app-layout {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 28px;
+  background: #102a43;
+}
+
+.app-brand {
+  flex: 0 0 auto;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-menu {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+
+.app-content {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 40px;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.page-heading .ant-typography {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 8px 16px 0;
+  }
+
+  .app-brand {
+    width: 100%;
+    padding: 4px 0;
+  }
+
+  .app-menu {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .app-content {
+    padding: 24px 16px;
+  }
+}

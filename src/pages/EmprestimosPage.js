@@ -44,7 +44,11 @@ export default function EmprestimosPage() {
     }
   };
 
-  useEffect(() => { carregarTudo(); }, []);
+  useEffect(() => {
+    carregarTudo();
+    const interval = setInterval(carregarTudo, 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const abrirModal = (record = null) => {
     setEditingId(record ? record._id : null);
@@ -52,12 +56,11 @@ export default function EmprestimosPage() {
       form.setFieldsValue({
         aluno: record.aluno?._id,
         livros: record.livros?.map(l => l._id),
-        dataDevolucaoPrevista: dayjs(record.dataDevolucaoPrevista),
-        status: record.status
+        dataDevolucaoPrevista: dayjs(record.dataDevolucaoPrevista)
       });
     } else {
       form.resetFields();
-      form.setFieldsValue({ status: 'ATIVO', dataDevolucaoPrevista: dayjs().add(7, 'day') });
+      form.setFieldsValue({ dataDevolucaoPrevista: dayjs().add(7, 'day') });
     }
     setModalVisible(true);
   };
@@ -92,6 +95,21 @@ export default function EmprestimosPage() {
     }
   };
 
+  const devolver = async (record) => {
+    try {
+      await EmprestimoDAO.atualizar(record._id, {
+        aluno: record.aluno._id,
+        livros: record.livros.map((livro) => livro._id),
+        dataDevolucaoPrevista: record.dataDevolucaoPrevista,
+        status: 'DEVOLVIDO'
+      });
+      message.success('Devolução registrada');
+      carregarTudo();
+    } catch (e) {
+      message.error(e.message);
+    }
+  };
+
   const columns = [
     { title: 'Aluno', render: (_, r) => r.aluno?.nome || 'N/A' },
     {
@@ -116,6 +134,11 @@ export default function EmprestimosPage() {
       render: (_, record) => (
         <Space>
           <Button size="small" onClick={() => abrirModal(record)}>Editar</Button>
+          {['ATIVO', 'ATRASADO'].includes(record.status) && (
+            <Popconfirm title="Registrar devolução deste empréstimo?" onConfirm={() => devolver(record)}>
+              <Button size="small">Devolver</Button>
+            </Popconfirm>
+          )}
           <Popconfirm title="Confirmar exclusão?" onConfirm={() => deletar(record._id)}>
             <Button size="small" danger>Excluir</Button>
           </Popconfirm>
@@ -169,13 +192,6 @@ export default function EmprestimosPage() {
           </Form.Item>
           <Form.Item name="dataDevolucaoPrevista" label="Data Prevista de Devolução" rules={[{ required: true }]}>
             <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-            <Select>
-              <Select.Option value="ATIVO">ATIVO</Select.Option>
-              <Select.Option value="DEVOLVIDO">DEVOLVIDO</Select.Option>
-              <Select.Option value="ATRASADO">ATRASADO</Select.Option>
-            </Select>
           </Form.Item>
         </Form>
       </Modal>

@@ -59,7 +59,7 @@ export default function LivrosPage() {
     { title: 'Autor', dataIndex: 'autor', key: 'autor' },
     { title: 'ISBN', dataIndex: 'isbn', key: 'isbn' },
     { title: 'Categoria', dataIndex: 'categoria', key: 'categoria' },
-    { title: 'Qtd. Disponível', dataIndex: 'quantidadeDisponivel', key: 'quantidadeDisponivel' },
+    { title: 'Exemplares no acervo', dataIndex: 'quantidadeDisponivel', key: 'quantidadeDisponivel' },
     {
       title: 'Ações',
       key: 'acoes',
@@ -95,7 +95,7 @@ export default function LivrosPage() {
           <Form.Item name="autor" label="Autor" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="isbn" label="ISBN" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="categoria" label="Categoria" rules={[{ required: true }]}><Input /></Form.Item>
-          <Form.Item name="quantidadeDisponivel" label="Quantidade" rules={[{ required: true }]}>
+          <Form.Item name="quantidadeDisponivel" label="Total de exemplares no acervo" rules={[{ required: true }]}>
             <InputNumber min={0} style={{ width: '100%' }} />
           </Form.Item>
         </Form>

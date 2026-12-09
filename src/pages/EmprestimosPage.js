@@ -13,6 +13,18 @@ export default function EmprestimosPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form] = Form.useForm();
+  const livrosSelecionados = Form.useWatch('livros', form) || [];
+
+  const exemplaresDisponiveis = (livro) => {
+    const emprestados = emprestimos
+      .filter((emprestimo) => (
+        emprestimo._id !== editingId
+        && ['ATIVO', 'ATRASADO'].includes(emprestimo.status)
+      ))
+      .filter((emprestimo) => emprestimo.livros?.some((item) => item._id === livro._id))
+      .length;
+    return Math.max(0, livro.quantidadeDisponivel - emprestados);
+  };
 
   const carregarTudo = async () => {
     setLoading(true);
@@ -116,7 +128,7 @@ export default function EmprestimosPage() {
     <div className="page">
       <div className="page-heading">
         <Typography.Title level={2}>Empréstimos</Typography.Title>
-        <Typography.Text type="secondary">Relacione alunos a dois ou mais livros e acompanhe as devoluções.</Typography.Text>
+        <Typography.Text type="secondary">Relacione cada empréstimo a um aluno e a um ou mais livros.</Typography.Text>
       </div>
       <Button type="primary" onClick={() => abrirModal()} style={{ marginBottom: 16 }}>
         Novo Empréstimo
@@ -136,18 +148,23 @@ export default function EmprestimosPage() {
           </Form.Item>
           <Form.Item
             name="livros"
-            label="Livros (selecione pelo menos dois)"
-            rules={[
-              { required: true, message: 'Selecione pelo menos dois livros.' },
-              {
-                validator: (_, value) => (value && value.length >= 2
-                  ? Promise.resolve()
-                  : Promise.reject(new Error('Um empréstimo deve conter pelo menos dois livros.')))
-              }
-            ]}
+            label="Livros"
+            rules={[{ required: true, message: 'Selecione pelo menos um livro.' }]}
           >
             <Select mode="multiple" placeholder="Selecione os livros" maxTagCount="responsive">
-              {livros.map(l => <Select.Option key={l._id} value={l._id}>{l.titulo}</Select.Option>)}
+              {livros.map((livro) => {
+                const disponiveis = exemplaresDisponiveis(livro);
+                const selecionado = livrosSelecionados.includes(livro._id);
+                return (
+                  <Select.Option
+                    key={livro._id}
+                    value={livro._id}
+                    disabled={disponiveis === 0 && !selecionado}
+                  >
+                    {livro.titulo} (disponíveis: {disponiveis})
+                  </Select.Option>
+                );
+              })}
             </Select>
           </Form.Item>
           <Form.Item name="dataDevolucaoPrevista" label="Data Prevista de Devolução" rules={[{ required: true }]}>
